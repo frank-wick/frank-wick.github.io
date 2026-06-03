@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>重力加速度查询 | Gravity Calculator</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-content">
+                <a href="#" class="logo">
+                    <i class="fas fa-globe"></i>
+                    <span>Gravity Calculator</span>
+                </a>
+                <div class="nav-links">
+                    <a href="#home" class="nav-link active">首页</a>
+                    <a href="#calculator" class="nav-link">重力计算</a>
+                    <a href="#science" class="nav-link">科普知识</a>
+                    <a href="#about" class="nav-link">关于</a>
+                </div>
+                <button class="mobile-menu-btn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+        <!-- 移动端菜单 -->
+        <div class="mobile-menu">
+            <a href="#home" class="mobile-nav-link">首页</a>
+            <a href="#calculator" class="mobile-nav-link">重力计算</a>
+            <a href="#science" class="mobile-nav-link">科普知识</a>
+            <a href="#about" class="mobile-nav-link">关于</a>
+        </div>
+    </nav>
+
+    <!-- Hero 区域 -->
+    <section id="home" class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1>探索地球重力的奥秘</h1>
+                <p>精确计算地球上任意位置的重力加速度，了解影响重力的因素</p>
+                <a href="#calculator" class="btn-primary">开始计算</a>
+            </div>
+            <div class="hero-visual">
+                <div class="globe-container">
+                    <div class="globe"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 重力计算器区域 -->
+    <section id="calculator" class="calculator-section">
+        <div class="container">
+            <h2>重力加速度查询</h2>
+            <div class="calculator-container">
+                <!-- 输入区域 -->
+                <div class="input-section">
+                    <h3>位置输入</h3>
+                    <div class="input-group">
+                        <label for="latitude">纬度 (°)</label>
+                        <input type="number" id="latitude" placeholder="例如: 39.9042" min="-90" max="90" step="0.0001">
+                        <div class="input-hint">范围: -90 至 90</div>
+                    </div>
+                    <div class="input-group">
+                        <label for="longitude">经度 (°)</label>
+                        <input type="number" id="longitude" placeholder="例如: 116.4074" min="-180" max="180" step="0.0001">
+                        <div class="input-hint">范围: -180 至 180</div>
+                    </div>
+                    <div class="input-group">
+                        <label for="altitude">海拔高度 (米)</label>
+                        <input type="number" id="altitude" placeholder="例如: 44" min="0" max="8848" step="1">
+                        <div class="input-hint">默认: 0 (海平面)</div>
+                    </div>
+                    <div class="input-group">
+                        <label for="city-select">热门城市选择</label>
+                        <select id="city-select">
+                            <option value="">-- 选择城市 --</option>
+                            <option value="beijing">北京, 中国</option>
+                            <option value="shanghai">上海, 中国</option>
+                            <option value="guangzhou">广州, 中国</option>
+                            <option value="newyork">纽约, 美国</option>
+                            <option value="london">伦敦, 英国</option>
+                            <option value="tokyo">东京, 日本</option>
+                            <option value="sydney">悉尼, 澳大利亚</option>
+                            <option value="cairo">开罗, 埃及</option>
+                            <option value="rio">里约热内卢, 巴西</option>
+                            <option value="moscow">莫斯科, 俄罗斯</option>
+                        </select>
+                    </div>
+                    <button id="calculate-btn" class="btn-primary">计算重力加速度</button>
+                </div>
+
+                <!-- 地图区域 -->
+                <div class="map-section">
+                    <h3>地图定位</h3>
+                    <div id="map" class="map-container"></div>
+                    <div class="map-instructions">
+                        <p>点击地图上的任意位置进行定位</p>
+                    </div>
+                </div>
+
+                <!-- 结果区域 -->
+                <div class="result-section">
+                    <h3>计算结果</h3>
+                    <div id="result-container" class="result-container">
+                        <div class="result-placeholder">
+                            <i class="fas fa-arrow-up"></i>
+                            <p>请输入位置信息或在地图上选择位置进行计算</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 科普知识区域 -->
+    <section id="science" class="science-section">
+        <div class="container">
+            <h2>重力加速度科普知识</h2>
+            
+            <div class="science-content">
+                <div class="science-card">
+                    <div class="science-icon">
+                        <i class="fas fa-calculator"></i>
+                    </div>
+                    <h3>计算公式</h3>
+                    <p>地球表面重力加速度计算公式（考虑纬度和海拔）：</p>
+                    <div class="formula">
+                        g = 9.780327 × (1 + 0.0053024 × sin²(φ) - 0.0000058 × sin²(2φ)) - 0.000003086 × h
+                    </div>
+                    <p>其中，φ为纬度（弧度），h为海拔高度（米）</p>
+                </div>
+
+                <div class="science-card">
+                    <div class="science-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>影响因素</h3>
+                    <ul>
+                        <li><strong>纬度</strong>：赤道最小（约9.78 m/s²），两极最大（约9.83 m/s²）</li>
+                        <li><strong>海拔</strong>：海拔越高，重力加速度越小</li>
+                        <li><strong>地质结构</strong>：地下物质密度不均匀会影响局部重力</li>
+                        <li><strong>地球自转</strong>：离心力抵消部分重力，赤道最明显</li>
+                    </ul>
+                </div>
+
+                <div class="science-card">
+                    <div class="science-icon">
+                        <i class="fas fa-table"></i>
+                    </div>
+                    <h3>参考数值</h3>
+                    <div class="reference-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>地点</th>
+                                    <th>纬度</th>
+                                    <th>重力加速度 (m/s²)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>北极</td>
+                                    <td>90°N</td>
+                                    <td>9.8322</td>
+                                </tr>
+                                <tr>
+                                    <td>北京</td>
+                                    <td>39.9°N</td>
+                                    <td>9.8012</td>
+                                </tr>
+                                <tr>
+                                    <td>上海</td>
+                                    <td>31.2°N</td>
+                                    <td>9.7946</td>
+                                </tr>
+                                <tr>
+                                    <td>赤道</td>
+                                    <td>0°</td>
+                                    <td>9.7799</td>
+                                </tr>
+                                <tr>
+                                    <td>悉尼</td>
+                                    <td>33.9°S</td>
+                                    <td>9.7967</td>
+                                </tr>
+                                <tr>
+                                    <td>南极</td>
+                                    <td>90°S</td>
+                                    <td>9.8322</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="science-card">
+                    <div class="science-icon">
+                        <i class="fas fa-info-circle"></i>
+                    </div>
+                    <h3>趣味知识</h3>
+                    <ul>
+                        <li>重力加速度的标准值为9.80665 m/s²（海平面，45°纬度）</li>
+                        <li>珠穆朗玛峰顶的重力加速度约为9.764 m/s²</li>
+                        <li>地球重力场分布不均匀，形成"重力异常"</li>
+                        <li>重力加速度随时间有微小变化，受地球潮汐、大气质量分布等影响</li>
+                        <li>宇航员在国际空间站体验微重力环境，但仍受到约90%的地球重力</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="visualization-section">
+                <h3>重力加速度可视化</h3>
+                <div class="chart-container">
+                    <canvas id="gravity-chart"></canvas>
+                </div>
+                <p class="chart-description">不同纬度的重力加速度变化曲线（海平面）</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 关于区域 -->
+    <section id="about" class="about-section">
+        <div class="container">
+            <h2>关于本项目</h2>
+            <div class="about-content">
+                <p>本网站提供地球上任意位置的重力加速度计算功能，基于国际标准重力公式（WGS 84），考虑了纬度和海拔高度的影响。</p>
+                <p>重力加速度是地球物理学中的重要参数，对科学研究、工程设计、航空航天等领域有着重要意义。通过本工具，您可以方便地获取地球上任意位置的重力加速度数值。</p>
+                <p>注意：本计算结果仅供参考，如需高精度测量，请使用专业重力测量设备。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-info">
+                    <a href="#" class="logo">
+                        <i class="fas fa-globe"></i>
+                        <span>Gravity Calculator</span>
+                    </a>
+                    <p>精确计算地球重力加速度</p>
+                </div>
+                <div class="footer-links">
+                    <a href="#home">首页</a>
+                    <a href="#calculator">重力计算</a>
+                    <a href="#science">科普知识</a>
+                    <a href="#about">关于</a>
+                </div>
+                <div class="footer-social">
+                    <a href="#" class="social-link"><i class="fab fa-github"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-linkedin"></i></a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Gravity Calculator. 保留所有权利。</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 加载提示层 -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="loading-spinner"></div>
+        <p>正在计算重力加速度...</p>
+    </div>
+
+    <!-- 错误提示层 -->
+    <div id="error-toast" class="toast error-toast hidden">
+        <i class="fas fa-exclamation-circle"></i>
+        <span id="error-message">输入有误，请检查后重试</span>
+        <button class="toast-close"><i class="fas fa-times"></i></button>
+    </div>
+
+    <!-- 成功提示层 -->
+    <div id="success-toast" class="toast success-toast hidden">
+        <i class="fas fa-check-circle"></i>
+        <span id="success-message">复制成功</span>
+        <button class="toast-close"><i class="fas fa-times"></i></button>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
